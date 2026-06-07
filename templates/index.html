@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+   <meta charset="UTF-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+   <title>Study Assistant</title>
+   <link rel="preconnect" href="https://fonts.googleapis.com">
+   <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+   <style>
+       *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+ 
+       :root {
+           --sage:       #4a7c6a;
+           --sage-light: #e8f2ee;
+           --sage-mid:   #9ac2b2;
+           --sage-dark:  #2d5045;
+           --ink:        #1a1f1d;
+           --ink-muted:  #4e5955;
+           --paper:      #f7f9f8;
+           --paper-warm: #eef4f1;
+           --white:      #ffffff;
+           --border:     rgba(74,124,106,0.18);
+           --radius-sm:  8px;
+           --radius-md:  14px;
+           --radius-lg:  22px;
+           --shadow-sm:  0 2px 8px rgba(45,80,69,0.08);
+           --shadow-md:  0 6px 24px rgba(45,80,69,0.12);
+           --transition: 0.22s cubic-bezier(0.4,0,0.2,1);
+       }
+ 
+       body {
+           font-family: 'DM Sans', sans-serif;
+           background: var(--paper);
+           min-height: 100vh;
+           color: var(--ink);
+           padding: 0;
+       }
+ 
+       /* ── Header ─────────────────────────────────── */
+       .site-header {
+           background: var(--sage-dark);
+           padding: 18px 40px;
+           display: flex;
+           align-items: center;
+           gap: 14px;
+       }
+       .site-header .logo-mark {
+           width: 38px; height: 38px;
+           background: var(--sage-mid);
+           border-radius: 10px;
+           display: flex; align-items: center; justify-content: center;
+           font-family: 'DM Serif Display', serif;
+           font-size: 20px; color: var(--white);
+           flex-shrink: 0;
+       }
+       .site-header h1 {
+           font-family: 'DM Serif Display', serif;
+           font-size: 20px; font-weight: 400;
+           color: var(--white); letter-spacing: 0.01em;
+       }
+       .site-header .sub {
+           font-size: 12px; color: var(--sage-mid);
+           margin-top: 1px; letter-spacing: 0.04em; text-transform: uppercase;
+       }
+ 
+       /* ── Layout ─────────────────────────────────── */
+       .page {
+           max-width: 860px;
+           margin: 0 auto;
+           padding: 36px 24px 60px;
+       }
+ 
+       /* ── Mode pills ─────────────────────────────── */
+       .mode-row {
+           display: flex;
+           gap: 10px;
+           flex-wrap: wrap;
+           margin-bottom: 28px;
+       }
+       .mode-pill {
+           display: flex; align-items: center; gap: 8px;
+           padding: 10px 18px;
+           border-radius: 50px;
+           border: 1.5px solid var(--border);
+           background: var(--white);
+           cursor: pointer;
+           font-size: 14px; font-weight: 500;
+           color: var(--ink-muted);
+           transition: all var(--transition);
+           position: relative;
+       }
+       .mode-pill input[type="radio"] {
+           position: absolute; opacity: 0; width: 0; height: 0;
+       }
+       .mode-pill .pill-icon {
+           font-size: 18px; line-height: 1;
+       }
+       .mode-pill:hover {
+           border-color: var(--sage-mid);
+           color: var(--sage-dark);
+           background: var(--sage-light);
+       }
+       .mode-pill.active {
+           background: var(--sage);
+           border-color: var(--sage);
+           color: var(--white);
+           box-shadow: var(--shadow-sm);
+       }
+ 
+       /* ── Compose card ───────────────────────────── */
+       .compose-card {
+           background: var(--white);
+           border-radius: var(--radius-lg);
+           border: 1px solid var(--border);
+           box-shadow: var(--shadow-sm);
+           overflow: hidden;
+           margin-bottom: 24px;
+       }
+       .compose-card-header {
+           padding: 18px 24px 0;
+           font-size: 11px;
+           letter-spacing: 0.1em;
+           text-transform: uppercase;
+           color: var(--ink-muted);
+           font-weight: 600;
+       }
+       .compose-area {
+           display: block;
+           width: 100%;
+           min-height: 130px;
+           padding: 16px 24px;
+           border: none; outline: none;
+           font-family: 'DM Sans', sans-serif;
+           font-size: 16px; line-height: 1.65;
+           color: var(--ink);
+           resize: none;
+           background: transparent;
+       }
+       .compose-area::placeholder { color: #b0bdb8; }
+       .compose-footer {
+           display: flex; align-items: center; justify-content: space-between;
+           padding: 14px 24px;
+           border-top: 1px solid var(--border);
+           background: var(--paper-warm);
+       }
+       .char-count {
+           font-size: 12px; color: var(--ink-muted);
+       }
+       .char-count span { color: var(--sage); font-weight: 600; }
+       .btn-generate {
+           display: flex; align-items: center; gap: 8px;
+           padding: 11px 26px;
+           background: var(--sage);
+           color: var(--white);
+           border: none; border-radius: 50px;
+           font-family: 'DM Sans', sans-serif;
+           font-size: 15px; font-weight: 600;
+           cursor: pointer;
+           transition: all var(--transition);
+           box-shadow: 0 3px 12px rgba(74,124,106,0.3);
+       }
+       .btn-generate:hover {
+           background: var(--sage-dark);
+           transform: translateY(-1px);
+           box-shadow: 0 6px 20px rgba(74,124,106,0.35);
+       }
+       .btn-generate:active { transform: translateY(0); }
+       .btn-generate .arrow { font-size: 18px; transition: transform var(--transition); }
+       .btn-generate:hover .arrow { transform: translateX(3px); }
+ 
+       /* ── Loading animation ──────────────────────── */
+       .loading-dots {
+           display: none;
+           gap: 5px; align-items: center;
+       }
+       .loading-dots span {
+           width: 7px; height: 7px;
+           background: var(--sage-mid);
+           border-radius: 50%;
+           animation: bounce 1.2s infinite ease-in-out;
+       }
+       .loading-dots span:nth-child(2) { animation-delay: 0.16s; }
+       .loading-dots span:nth-child(3) { animation-delay: 0.32s; }
+       @keyframes bounce {
+           0%,80%,100% { transform: scale(0.7); opacity: 0.5; }
+           40% { transform: scale(1); opacity: 1; }
+       }
+       body.loading .loading-dots { display: flex; }
+       body.loading .btn-text { display: none; }
+       body.loading .btn-generate { pointer-events: none; background: var(--sage-mid); }
+ 
+       /* ── Response card ──────────────────────────── */
+       .response-section {
+           display: none;
+           animation: fadeSlideUp 0.35s ease forwards;
+       }
+       .response-section.visible { display: block; }
+       @keyframes fadeSlideUp {
+           from { opacity: 0; transform: translateY(12px); }
+           to   { opacity: 1; transform: translateY(0); }
+       }
+       .response-card {
+           background: var(--white);
+           border-radius: var(--radius-lg);
+           border: 1px solid var(--border);
+           box-shadow: var(--shadow-md);
+           overflow: hidden;
+           margin-bottom: 32px;
+       }
+       .response-card-header {
+           display: flex; align-items: center; justify-content: space-between;
+           padding: 16px 24px;
+           background: var(--sage-light);
+           border-bottom: 1px solid var(--border);
+       }
+       .response-badge {
+           display: flex; align-items: center; gap: 8px;
+           font-size: 12px; font-weight: 600;
+           text-transform: uppercase; letter-spacing: 0.08em;
+           color: var(--sage-dark);
+       }
+       .response-badge .dot {
+           width: 8px; height: 8px;
+           background: var(--sage);
+           border-radius: 50%;
+           animation: pulse 2s infinite;
+       }
+       @keyframes pulse {
+           0%,100% { opacity: 1; transform: scale(1); }
+           50% { opacity: 0.5; transform: scale(0.85); }
+       }
+       .btn-copy {
+           padding: 6px 14px;
+           border: 1px solid var(--border);
+           background: var(--white);
+           border-radius: 20px;
+           font-size: 12px; font-weight: 500;
+           color: var(--ink-muted);
+           cursor: pointer;
+           transition: all var(--transition);
+       }
+       .btn-copy:hover { background: var(--sage); color: var(--white); border-color: var(--sage); }
+       .response-body {
+           padding: 24px;
+           font-size: 15.5px; line-height: 1.75;
+           color: var(--ink);
+           white-space: pre-wrap;
+           max-height: 420px;
+           overflow-y: auto;
+       }
+       .response-body::-webkit-scrollbar { width: 5px; }
+       .response-body::-webkit-scrollbar-track { background: transparent; }
+       .response-body::-webkit-scrollbar-thumb { background: var(--sage-mid); border-radius: 10px; }
+ 
+       /* ── History ────────────────────────────────── */
+       .history-header {
+           display: flex; align-items: center; justify-content: space-between;
+           margin-bottom: 18px;
+       }
+       .history-title {
+           font-family: 'DM Serif Display', serif;
+           font-size: 22px; font-weight: 400;
+           color: var(--ink);
+       }
+       .btn-clear {
+           padding: 8px 18px;
+           background: transparent;
+           border: 1px solid #e8d5d5;
+           border-radius: 20px;
+           font-size: 13px; font-weight: 500;
+           color: #b05050;
+           cursor: pointer;
+           text-decoration: none;
+           display: inline-block;
+           transition: all var(--transition);
+       }
+       .btn-clear:hover { background: #fdf0f0; border-color: #c06060; }
+ 
+       .history-list { display: flex; flex-direction: column; gap: 14px; }
+       .history-item {
+           background: var(--white);
+           border-radius: var(--radius-md);
+           border: 1px solid var(--border);
+           padding: 18px 22px;
+           cursor: pointer;
+           transition: all var(--transition);
+           position: relative;
+           overflow: hidden;
+       }
+       .history-item::before {
+           content: '';
+           position: absolute; left: 0; top: 0; bottom: 0;
+           width: 3px; background: var(--sage-mid);
+           border-radius: 0 2px 2px 0;
+       }
+       .history-item:hover {
+           border-color: var(--sage-mid);
+           box-shadow: var(--shadow-sm);
+           transform: translateX(3px);
+       }
+       .history-item-top {
+           display: flex; align-items: center; gap: 10px;
+           margin-bottom: 8px;
+       }
+       .history-mode-tag {
+           font-size: 11px; font-weight: 600;
+           text-transform: uppercase; letter-spacing: 0.07em;
+           color: var(--sage);
+           background: var(--sage-light);
+           padding: 3px 10px; border-radius: 20px;
+       }
+       .history-q {
+           font-size: 14px; font-weight: 500;
+           color: var(--ink);
+           margin-bottom: 6px;
+           white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+       }
+       .history-a {
+           font-size: 13px; color: var(--ink-muted);
+           line-height: 1.55;
+           display: -webkit-box;
+           -webkit-line-clamp: 2;
+           -webkit-box-orient: vertical;
+           overflow: hidden;
+       }
+       .history-toggle {
+           margin-top: 10px;
+           padding: 8px 14px;
+           border: 1px solid var(--border);
+           background: var(--paper-warm);
+           border-radius: 8px;
+           font-size: 13px; color: var(--ink-muted);
+           white-space: pre-wrap;
+           display: none;
+           line-height: 1.6;
+       }
+       .history-item.expanded .history-toggle { display: block; }
+       .history-item.expanded .history-a { -webkit-line-clamp: unset; }
+ 
+       /* ── Empty state ────────────────────────────── */
+       .empty-state {
+           text-align: center;
+           padding: 40px 24px;
+           color: var(--ink-muted);
+       }
+       .empty-state .big-emoji { font-size: 36px; margin-bottom: 10px; }
+       .empty-state p { font-size: 14px; }
+ 
+       /* ── Tip bar ────────────────────────────────── */
+       .tip-bar {
+           background: var(--sage-light);
+           border: 1px solid rgba(74,124,106,0.2);
+           border-radius: var(--radius-md);
+           padding: 12px 20px;
+           font-size: 13px;
+           color: var(--sage-dark);
+           margin-bottom: 28px;
+           display: flex; align-items: flex-start; gap: 10px;
+       }
+       .tip-bar .tip-label {
+           font-weight: 600; flex-shrink: 0;
+       }
+ 
+       @media (max-width: 600px) {
+           .site-header { padding: 14px 20px; }
+           .page { padding: 24px 16px 50px; }
+           .compose-area { min-height: 110px; font-size: 15px; }
+           .history-item:hover { transform: none; }
+       }
+   </style>
+</head>
+<body>
+ 
+<header class="site-header">
+   <div class="logo-mark">S</div>
+   <div>
+       <h1>Study Assistant</h1>
+       <div class="sub">Powered by AI</div>
+   </div>
+</header>
+ 
+<main class="page">
+ 
+   <div class="tip-bar">
+       <span class="tip-label">💡 Tip:</span>
+       <span>Paste a paragraph to summarise, ask a complex topic to explain, or try "ELI5" for the simplest possible breakdown.</span>
+   </div>
+ 
+   <form method="POST" id="study-form">
+ 
+       <!-- Mode selector -->
+       <div class="mode-row" role="group" aria-label="Choose a study mode">
+           <label class="mode-pill active" id="pill-explain">
+               <input type="radio" name="feature" value="explain" checked onchange="updatePills()">
+               <span class="pill-icon">🔬</span>
+               Explain Concept
+           </label>
+           <label class="mode-pill" id="pill-summarize">
+               <input type="radio" name="feature" value="summarize" onchange="updatePills()">
+               <span class="pill-icon">📝</span>
+               Summarise Text
+           </label>
+           <label class="mode-pill" id="pill-eli5">
+               <input type="radio" name="feature" value="eli5" onchange="updatePills()">
+               <span class="pill-icon">🧸</span>
+               Explain Like I'm 5
+           </label>
+       </div>
+ 
+       <!-- Compose box -->
+       <div class="compose-card">
+           <div class="compose-card-header">What's on your mind?</div>
+           <textarea
+               class="compose-area"
+               name="user_text"
+               id="user_text"
+               placeholder="Type or paste your question, text, or topic here…"
+               required
+               maxlength="2000"
+               oninput="updateCharCount(this)"
+           ></textarea>
+           <div class="compose-footer">
+               <div class="char-count">
+                   <span id="char-num">0</span> / 2000 characters
+               </div>
+               <button class="btn-generate" type="submit">
+                   <span class="btn-text">Generate ✦</span>
+                   <span class="loading-dots" aria-hidden="true">
+                       <span></span><span></span><span></span>
+                   </span>
+               </button>
+           </div>
+       </div>
+ 
+   </form>
+ 
+   <!-- Response section — hidden until there's content -->
+   <section class="response-section" id="response-section">
+       <div class="response-card">
+           <div class="response-card-header">
+               <div class="response-badge">
+                   <span class="dot"></span>
+                   AI Response
+               </div>
+               <button class="btn-copy" onclick="copyResponse()" id="copy-btn">Copy</button>
+           </div>
+           <div class="response-body" id="response-body">{{ response }}</div>
+       </div>
+   </section>
+ 
+   <!-- History -->
+   <div class="history-header">
+       <h2 class="history-title">Chat History</h2>
+       <a href="/clear" class="btn-clear" onclick="return confirm('Clear all history?')">Clear history</a>
+   </div>
+ 
+   <div class="history-list" id="history-list">
+       {% for chat in history[::-1] %}
+       <div class="history-item" onclick="toggleHistory(this)">
+           <div class="history-item-top">
+               <span class="history-mode-tag">{{ chat.feature }}</span>
+           </div>
+           <div class="history-q">{{ chat.user }}</div>
+           <div class="history-a">{{ chat.ai }}</div>
+           <div class="history-toggle">{{ chat.ai }}</div>
+       </div>
+       {% endfor %}
+   </div>
+ 
+</main>
+ 
+<script>
+   function updatePills() {
+       document.querySelectorAll('.mode-pill').forEach(p => {
+           p.classList.toggle('active', p.querySelector('input').checked);
+       });
+   }
+ 
+   function updateCharCount(el) {
+       document.getElementById('char-num').textContent = el.value.length;
+   }
+ 
+   document.getElementById('study-form').addEventListener('submit', function() {
+       document.body.classList.add('loading');
+   });
+ 
+   function copyResponse() {
+       const text = document.getElementById('response-body').innerText.trim();
+       if (!text) return;
+       navigator.clipboard.writeText(text).then(() => {
+           const btn = document.getElementById('copy-btn');
+           btn.textContent = 'Copied!';
+           btn.style.background = 'var(--sage)';
+           btn.style.color = '#fff';
+           setTimeout(() => {
+               btn.textContent = 'Copy';
+               btn.style.background = '';
+               btn.style.color = '';
+           }, 2000);
+       });
+   }
+ 
+   function toggleHistory(el) {
+       el.classList.toggle('expanded');
+   }
+ 
+   /* Show response section if there's content */
+   const rb = document.getElementById('response-body');
+   if (rb && rb.innerText.trim().length > 0) {
+       document.getElementById('response-section').classList.add('visible');
+   }
+ 
+   /* Show empty state if history list has no items */
+   const hl = document.getElementById('history-list');
+   if (hl && hl.children.length === 0) {
+       hl.innerHTML = '<div class="empty-state"><div class="big-emoji">📭</div><p>No history yet — your conversations will appear here.</p></div>';
+   }
+</script>
+ 
+</body>
+</html>
+ 
+
